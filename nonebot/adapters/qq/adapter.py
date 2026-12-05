@@ -1,6 +1,7 @@
 import asyncio
 import binascii
 import json
+import socket
 import sys
 from typing import Any, Literal, cast
 from typing_extensions import override
@@ -47,6 +48,17 @@ from .store import audit_result
 from .utils import API, log
 
 RECONNECT_INTERVAL = 3.0
+
+
+def _is_temporary_dns_error(error: BaseException | None) -> bool:
+    # HTTP drivers may wrap the resolver error, even with `raise ... from None`.
+    seen: set[int] = set()
+    while error is not None and id(error) not in seen:
+        if isinstance(error, socket.gaierror):
+            return error.errno == socket.EAI_AGAIN
+        seen.add(id(error))
+        error = error.__cause__ or error.__context__
+    return False
 
 
 class Adapter(BaseAdapter):
@@ -144,7 +156,18 @@ class Adapter(BaseAdapter):
 
         # get sharded gateway url
         try:
-            gateway_info = await bot.shard_url_get()
+            while True:
+                try:
+                    gateway_info = await bot.shard_url_get()
+                    break
+                except Exception as e:
+                    if not _is_temporary_dns_error(e):
+                        raise
+                log(
+                    "WARNING",
+                    "Temporary DNS failure during gateway discovery. Retrying...",
+                )
+                await asyncio.sleep(RECONNECT_INTERVAL)
             ws_url = URL(gateway_info.url)
             if self.qq_config.qq_custom_gateway_url:
                 ws_url = self.qq_config.qq_custom_gateway_url
