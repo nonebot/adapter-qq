@@ -386,7 +386,8 @@ class Bot(BaseBot):
             if resp.status_code != 200 or not resp.content:
                 raise NetworkError(
                     f"Get authorization failed with status code {resp.status_code}."
-                    " Please check your config."
+                    " Please check your config.",
+                    status_code=resp.status_code,
                 )
             data = json.loads(resp.content)
             if (
@@ -812,7 +813,8 @@ class Bot(BaseBot):
             self._access_token = None
             try:
                 request.headers.update(await self.get_authorization_header())
-            except Exception:
+            except Exception as refresh_error:
+                e.refresh_error = refresh_error
                 raise e from None
 
             # resend request

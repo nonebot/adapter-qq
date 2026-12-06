@@ -63,7 +63,8 @@ class ActionFailed(BaseActionFailed, QQAdapterException):
 
 
 class UnauthorizedException(ActionFailed):
-    pass
+    # If refreshing the token fails, the API still raises the original 401.
+    refresh_error: Exception | None = None
 
 
 class RateLimitException(ActionFailed):
@@ -71,8 +72,9 @@ class RateLimitException(ActionFailed):
 
 
 class NetworkError(BaseNetworkError, QQAdapterException):
-    def __init__(self, msg: str | None = None):
+    def __init__(self, msg: str | None = None, *, status_code: int | None = None):
         super().__init__()
+        self.status_code = status_code
         self.msg: str | None = msg
         """错误原因"""
 
