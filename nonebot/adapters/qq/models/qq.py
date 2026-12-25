@@ -84,9 +84,10 @@ class QQReplyMessage(BaseModel):
     author: _ReplyAuthor | None = None
 
 
-class GroupNudgeUser(BaseModel):
+class NudgeUser(BaseModel):
     id: str
     username: str | None = None
+    user_openid: str | None = None
     member_openid: str | None = None
     member_nickname: str | None = None
     union_openid: str | None = None
@@ -95,8 +96,8 @@ class GroupNudgeUser(BaseModel):
 
 
 class Nudge(BaseModel):
-    from_user: GroupNudgeUser = Field(alias="from")
-    to: GroupNudgeUser
+    from_user: NudgeUser = Field(alias="from")
+    to: NudgeUser
     action: str | None = None
 
 
@@ -388,7 +389,6 @@ __all__ = [
     "GroupMention",
     "GroupMentionEveryone",
     "GroupMentionUser",
-    "GroupNudgeUser",
     "GroupQQMessage",
     "GroupRestrictChatSettingReturn",
     "JoinRequest",
@@ -403,6 +403,7 @@ __all__ = [
     "MuteRecurringRule",
     "MuteScheduleRule",
     "Nudge",
+    "NudgeUser",
     "PostC2CFilesPrepareReturn",
     "PostC2CFilesReturn",
     "PostC2CMessagesReturn",
