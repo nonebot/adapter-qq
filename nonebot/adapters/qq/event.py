@@ -3,6 +3,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, TypeVar, cast
 from typing_extensions import override
 
+from nonebot.compat import model_validator
 from nonebot.utils import escape_tag
 
 from nonebot.adapters import Event as BaseEvent
@@ -415,10 +416,22 @@ class GroupMessageCreateEvent(QQMessageEvent):
     __type__ = EventType.GROUP_MESSAGE_CREATE
 
     author: GroupMemberAuthor
-    group_id: str | None = None
+    group_id: str
     group_openid: str
     union_group_openid: str | None = None
     nudge: Nudge | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def fill_group_id(cls, values: dict):
+        # 戳一戳事件体可能只有 group_openid，按文档约定 group_id 与 group_openid 相同
+        if (
+            isinstance(values, dict)
+            and not values.get("group_id")
+            and values.get("group_openid")
+        ):
+            values["group_id"] = values["group_openid"]
+        return values
 
     @override
     def is_tome(self) -> bool:

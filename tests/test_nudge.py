@@ -58,7 +58,7 @@ def test_group_nudge_event_parses_nudge():
     event = create_nudge_event()
 
     assert event.message_type == 104
-    assert event.group_id is None
+    assert event.group_id == "GROUP_OPENID"
     assert event.group_openid == "GROUP_OPENID"
     assert event.union_group_openid == "GROUP_UNION_OPENID"
     assert event.author.member_openid == "MEMBER_OPENID"
