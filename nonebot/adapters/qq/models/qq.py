@@ -15,11 +15,13 @@ class FriendAuthor(BaseModel):
 
 class GroupMemberAuthor(BaseModel):
     id: str
-    bot: bool
     member_openid: str
-    member_role: Literal["member", "admin", "owner"]
+    bot: bool = False
+    member_role: Literal["member", "admin", "owner"] = "member"
     union_openid: str | None = None
     username: str | None = None
+    member_nickname: str | None = None
+    avatar: str | None = None
 
 
 class GroupMentionUser(BaseModel):
@@ -82,6 +84,23 @@ class QQReplyMessage(BaseModel):
     author: _ReplyAuthor | None = None
 
 
+class NudgeUser(BaseModel):
+    id: str
+    username: str | None = None
+    user_openid: str | None = None
+    member_openid: str | None = None
+    member_nickname: str | None = None
+    union_openid: str | None = None
+    bot: bool = False
+    is_you: bool = False
+
+
+class Nudge(BaseModel):
+    from_user: NudgeUser = Field(alias="from")
+    to: NudgeUser
+    action: str | None = None
+
+
 class QQMessage(BaseModel):
     id: str
     content: str
@@ -92,6 +111,7 @@ class QQMessage(BaseModel):
     message_type: int | None = None
     msg_idx: str | None = None
     msg_elements: list[QQReplyMessage] | None = None
+    nudge: Nudge | None = None
 
 
 class UserQQMessage(QQMessage):
@@ -382,6 +402,8 @@ __all__ = [
     "MessageStream",
     "MuteRecurringRule",
     "MuteScheduleRule",
+    "Nudge",
+    "NudgeUser",
     "PostC2CFilesPrepareReturn",
     "PostC2CFilesReturn",
     "PostC2CMessagesReturn",
