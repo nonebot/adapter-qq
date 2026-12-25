@@ -23,6 +23,7 @@ from .models import (
     MessageAudited,
     MessageDelete,
     MessageReaction,
+    Nudge,
     Post,
     QQMessage,
     QQReplyMessage,
@@ -414,8 +415,17 @@ class GroupMessageCreateEvent(QQMessageEvent):
     __type__ = EventType.GROUP_MESSAGE_CREATE
 
     author: GroupMemberAuthor
-    group_id: str
+    group_id: str | None = None
     group_openid: str
+    union_group_openid: str | None = None
+    nudge: Nudge | None = None
+
+    @override
+    def is_tome(self) -> bool:
+        # 戳一戳以 nudge.to.is_you 表示机器人是否为被戳对象
+        if self.nudge is not None:
+            return self.nudge.to.is_you
+        return super().is_tome()
 
     @override
     def get_message(self) -> Message:
