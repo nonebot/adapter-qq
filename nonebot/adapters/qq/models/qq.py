@@ -63,6 +63,18 @@ class _QQMessageScene(BaseModel):
     ext: list[str]
     source: str
 
+    @property
+    def msg_idx(self) -> str | None:
+        """当前消息的引用索引。"""
+        key = "msg_idx="
+        return next((s.removeprefix(key) for s in self.ext if s.startswith(key)), None)
+
+    @property
+    def ref_msg_idx(self) -> str | None:
+        """当前消息所引用的原消息索引。"""
+        key = "ref_msg_idx="
+        return next((s.removeprefix(key) for s in self.ext if s.startswith(key)), None)
+
 
 class _ReplyAuthor(BaseModel):
     id: str | None = None

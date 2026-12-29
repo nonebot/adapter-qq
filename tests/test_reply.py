@@ -7,7 +7,7 @@ import pytest
 from nonebot.adapters.qq import Adapter
 from nonebot.adapters.qq.bot import _check_reply
 from nonebot.adapters.qq.event import GroupMessageCreateEvent
-from nonebot.adapters.qq.models import Dispatch
+from nonebot.adapters.qq.models import Dispatch, QQReplyMessage
 
 
 def create_event(
@@ -57,6 +57,27 @@ async def test_group_reply_removes_automatic_mention():
     assert [(segment.type, segment.data) for segment in event.get_message()] == [
         ("text", {"text": "zssm"})
     ]
+
+
+@pytest.mark.asyncio
+async def test_group_reply_with_unindexed_summary():
+    event = create_event(content="zssm")
+    event.msg_elements = [QQReplyMessage(content="嵌套引用摘要")]
+    bot = SimpleNamespace(self_info=SimpleNamespace(id="BOT", username="bot"))
+
+    await _check_reply(bot, event)
+
+    assert event.reply is not None
+    assert event.reply.content == "嵌套引用摘要"
+    assert event.reply.msg_idx == "REFIDX_REPLY="
+    assert event.msg_elements[0].msg_idx is None
+
+
+def test_message_scene_indices():
+    scene = create_event().message_scene
+    assert scene is not None
+    assert scene.msg_idx == "REFIDX_CURRENT="
+    assert scene.ref_msg_idx == "REFIDX_REPLY="
 
 
 @pytest.mark.asyncio
